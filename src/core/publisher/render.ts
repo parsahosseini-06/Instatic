@@ -42,6 +42,8 @@ import { addCspSources, createBaseCspPlan, cspMetaTag } from './cspPlan'
 import type { PublishedPageRuntimeAssets } from '@core/site-runtime/schemas'
 import { hasPublishedRuntimeScripts, scriptTagsForRuntimeAssets } from '@core/site-runtime'
 import { renderNode } from './renderNode'
+import { injectNodeMotion } from './classInjection'
+import { readMotion } from '@core/motion'
 import { findDynamicNodeIds } from './dynamicDetection'
 import { collectHoleSubtreeAssets } from './holeSubtreeModules'
 import type {
@@ -304,7 +306,8 @@ function computeBodyOpenTag(
   const attrs =
     htmlAttrs +
     (classAttr ? ` class="${classAttr}"` : '') + (styleAttr ? ` style="${styleAttr}"` : '')
-  return `<body${attrs}>`
+  // Page-level motion (smooth scroll) lives on the body node too.
+  return injectNodeMotion(`<body${attrs}>`, readMotion(rootNode.props), null)
 }
 
 function bodyHtmlAttributes(value: unknown): string {
@@ -431,7 +434,7 @@ function lineOrEmpty(content: string): string {
 }
 
 interface AssembledDocumentParts {
-  langAttr: string
+  htmlAttrs: string
   csp: string
   pageTitle: string
   /** Page/site head tags after `<title>` (see `./headTags`), or ''. */
@@ -450,7 +453,7 @@ interface AssembledDocumentParts {
 function assembleHtmlDocument(parts: AssembledDocumentParts): string {
   return (
     `<!DOCTYPE html>\n` +
-    `<html lang="${parts.langAttr}">\n` +
+    `<html ${parts.htmlAttrs}>\n` +
     `<head>\n` +
     `  <meta charset="UTF-8">\n` +
     `  <meta name="viewport" content="width=device-width, initial-scale=1.0">${parts.csp}\n` +
@@ -571,7 +574,7 @@ export function publishPage(
   const csp = buildContentSecurityPolicy(runtime.anyScriptTag, runtime.importmap, acc.cspSources)
 
   const html = assembleHtmlDocument({
-    langAttr: head.langAttr,
+    htmlAttrs: head.htmlAttrs,
     csp,
     pageTitle: head.pageTitle,
     headTags: head.tags,

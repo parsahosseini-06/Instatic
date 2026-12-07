@@ -30,7 +30,8 @@ import { resolveDynamicProps, effectiveNodeBindings } from '@core/templates/dyna
 import { sanitizeModuleCSS } from './cssCollector'
 import { escapeHtml } from './utils'
 import { escapeProps } from './escapeProps'
-import { injectNodeClassIds, injectNodeId, injectNodeInlineStyles } from './classInjection'
+import { injectNodeClassIds, injectNodeId, injectNodeInlineStyles, injectNodeMotion } from './classInjection'
+import { MOTION_RUNTIME_CSS, MOTION_RUNTIME_ID, motionRuntimeScript, motionTargetIds, readMotion } from '@core/motion'
 import { renderVisualComponentRef } from './renderVisualComponentRef'
 import { renderLoop } from './renderLoop'
 import { resolveAutoSizes } from './sizesResolver'
@@ -192,12 +193,50 @@ function renderStandardNode(
     }
   }
 
-  // base.body has no wrapper element — its classIds + inline styles go on
-  // <body> in publishPage.
-  if (node.moduleId === 'base.body') return output.html
+  // base.body has no wrapper element — its classIds, inline styles and
+  // motion attribute go on <body> in publishPage; only the runtime is
+  // registered here.
+  if (node.moduleId === 'base.body') {
+    if (readMotion(node.props)) registerMotionRuntime(acc)
+    return output.html
+  }
   const withClasses = injectNodeClassIds(output.html, node.classIds, config.site)
   const withStyles = injectNodeInlineStyles(withClasses, node.inlineStyles, config.mediaAssets)
-  return config.annotateNodeIds ? injectNodeId(withStyles, node.id) : withStyles
+  const withMotion = renderNodeMotion(withStyles, node, config, acc)
+  return config.annotateNodeIds ? injectNodeId(withMotion, node.id) : withMotion
+}
+
+/** Per-page cache of the node ids scroll effects follow (one scan per page tree). */
+const motionTargetsByTree = new WeakMap<object, Set<string>>()
+
+/**
+ * Compile the node's motion effects: the config goes onto the root tag as
+ * `data-motion`, and the shared runtime (JS + its one CSS rule) is registered
+ * once per page under `MOTION_RUNTIME_ID`, so pages without motion ship none.
+ * A node that another node's scroll effect follows is marked as a section.
+ */
+function renderNodeMotion(
+  html: string,
+  node: PageNode,
+  config: RenderConfig,
+  acc: RenderAccumulators,
+): string {
+  let targets = motionTargetsByTree.get(config.page.nodes)
+  if (!targets) {
+    targets = motionTargetIds(config.page.nodes)
+    motionTargetsByTree.set(config.page.nodes, targets)
+  }
+  const motion = readMotion(node.props)
+  const sectionId = targets.has(node.id) ? node.id : null
+  if (!motion && !sectionId) return html
+  if (motion) registerMotionRuntime(acc)
+  return injectNodeMotion(html, motion, sectionId)
+}
+
+function registerMotionRuntime(acc: RenderAccumulators) {
+  if (acc.jsMap.has(MOTION_RUNTIME_ID)) return
+  acc.jsMap.set(MOTION_RUNTIME_ID, motionRuntimeScript())
+  acc.cssMap.set(MOTION_RUNTIME_ID, MOTION_RUNTIME_CSS)
 }
 
 /**

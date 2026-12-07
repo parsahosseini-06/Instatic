@@ -1,7 +1,7 @@
 import { createContext, type MouseEvent, type RefObject } from 'react'
 import type { TemplateRenderDataContext } from '@core/templates/dynamicBindings'
 
-interface CanvasSelectionContextValue {
+export interface CanvasSelectionContextValue {
   onNodeClick: (nodeId: string, e: MouseEvent, breakpointId?: string) => void
   onNodeHover: (nodeId: string | null, breakpointId?: string) => void
   onNodeContextMenu: (nodeId: string, e: MouseEvent, breakpointId?: string) => void

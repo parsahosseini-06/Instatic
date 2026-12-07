@@ -94,6 +94,12 @@
     --text-subtle: #787878;
     --text-disabled: #52525b;
 
+    /* Motion glyphs: self-contained dark tiles, the same in both themes. */
+    --motion-glyph-stage: #000000;
+    --motion-glyph-ink: #ffffff;
+    --motion-glyph-gray: #6e6e6e;
+    --motion-glyph-accent: #33aaff;
+
     /* Primary action: high-contrast inverse pill (white-on-dark). */
     --btn-primary-bg: #ffffff;
     --btn-primary-bg-hover: #e4e4e7;

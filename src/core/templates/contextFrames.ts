@@ -98,7 +98,7 @@ export interface MemberAppRequestFrame {
  * The `permalink` mirrors the public URL convention used elsewhere
  * (`'/' + slug`, special-casing `index`).
  */
-export function buildPageFrame(page: Page): PageFrame {
+export function buildPageFrame(page: Pick<Page, 'id' | 'slug' | 'title' | 'template'>): PageFrame {
   const slug = page.slug
   const normalizedSlug = slug.startsWith('/') ? slug : `/${slug}`
   const permalink = normalizedSlug === '/index' ? '/' : normalizedSlug
@@ -118,7 +118,7 @@ export function buildPageFrame(page: Page): PageFrame {
   }
 }
 
-export function buildSiteFrame(site: SiteDocument): SiteFrame {
+export function buildSiteFrame(site: Pick<SiteDocument, 'id' | 'name'>): SiteFrame {
   return {
     id: site.id,
     name: site.name,
