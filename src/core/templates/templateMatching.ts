@@ -24,7 +24,7 @@ export function isTemplatePage(page: Page): boolean {
  * populate the `{page.templateTableSlug}` binding frame in the single-target
  * case (the overwhelmingly common one in v1).
  */
-export function primaryTemplateTableSlug(page: Page): string | null {
+export function primaryTemplateTableSlug(page: Pick<Page, 'template'>): string | null {
   const target = page.template?.target
   if (target?.kind === 'postTypes') return target.tableSlugs[0] ?? null
   return null

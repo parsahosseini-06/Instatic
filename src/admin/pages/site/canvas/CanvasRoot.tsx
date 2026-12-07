@@ -51,6 +51,7 @@ import { CanvasContextSelector } from './CanvasContextSelector'
 import { useCurrentAdminUser } from '@admin/sessionContext'
 import { usePublishEditorPresence } from '@site/collab/awarenessState'
 import { CanvasSelectionContext, CanvasViewportActionsContext } from './CanvasContexts'
+import { useStableSelectionContext } from './useStableSelectionContext'
 // Class / user-stylesheet injectors are now mounted per breakpoint frame
 // (inside each iframe's document) by `IframeFrameSurface`. CanvasRoot no
 // longer injects site CSS into the editor's document — that path was a
@@ -379,11 +380,9 @@ export function CanvasRoot({ editable = true }: CanvasRootProps) {
     startInlineEdit(nodeId, breakpointId ?? activeBreakpointId)
   }
 
-  // Context carries only stable callbacks — selectedNodeId/hoveredNodeId are
-  // intentionally excluded (Perf fix — Contribution #495). Each NodeRenderer
-  // subscribes to its own boolean directly, so only the 2 affected nodes
-  // re-render per selection/hover event rather than the entire canvas tree.
-  const selectionContextValue = { onNodeClick, onNodeHover, onNodeContextMenu, onNodeDoubleClick }
+  // Stable callbacks only — each NodeRenderer subscribes to its own selection
+  // and hover booleans (Perf fix — Contribution #495).
+  const selectionContextValue = useStableSelectionContext({ onNodeClick, onNodeHover, onNodeContextMenu, onNodeDoubleClick })
 
   const viewportActionsContextValue = { canvasRootRef: canvasRef, panBy }
 

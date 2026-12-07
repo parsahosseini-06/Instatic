@@ -27,8 +27,14 @@ interface TemplatePreviewContextState {
 }
 
 export function useTemplatePreviewContext(page: Page | null): TemplatePreviewContextState {
-  // Read site once; the page argument is already reactive via the caller.
-  const site = useEditorStore((s) => s.site)
+  // Read only the fields the frames use, never the whole page or site: those
+  // change on every edit, and a new context re-renders every canvas node.
+  const siteId = useEditorStore((s) => s.site?.id)
+  const siteName = useEditorStore((s) => s.site?.name ?? '')
+  const pageId = page?.id
+  const pageSlug = page?.slug
+  const pageTitle = page?.title
+  const pageTemplate = page?.template
 
   // ── Template-page entry-stack seed ───────────────────────────────────
   // A `postTypes` template previews against the FIRST REAL published row of
@@ -37,10 +43,10 @@ export function useTemplatePreviewContext(page: Page | null): TemplatePreviewCon
   // published rows yet do we fall back to a synthetic sample row so the layout
   // is still visible. An `everywhere` layout has no current entry (null
   // tableSlug → empty entry stack); its outlet previews a page instead.
-  const tableSlug = page ? primaryTemplateTableSlug(page) : null
+  const tableSlug = page ? primaryTemplateTableSlug({ template: pageTemplate }) : null
   // The post the author picked to preview (TemplateModeControl), or null → the
   // first published row. Session-only; keyed by the template page id.
-  const selectedRowId = useEditorStore((s) => (page ? s.templatePreviewSelection[page.id] ?? null : null))
+  const selectedRowId = useEditorStore((s) => (pageId ? s.templatePreviewSelection[pageId] ?? null : null))
   // Fetch a window of published rows once per table; the chosen row is picked
   // from it below so changing the preview selection never refetches. A failed
   // load resolves to an empty window so bindings stay empty rather than throw.
@@ -77,7 +83,9 @@ export function useTemplatePreviewContext(page: Page | null): TemplatePreviewCon
   // currentEntry stay empty until the loop interceptor pushes a real
   // iteration on top.
   const previewEntryLoading = Boolean(tableSlug) && loading
-  if (!page || !site) return { context: undefined, loading: previewEntryLoading }
+  if (pageId === undefined || pageSlug === undefined || pageTitle === undefined || siteId === undefined) {
+    return { context: undefined, loading: previewEntryLoading }
+  }
   let entryStack: TemplateRenderDataContext['entryStack'] = []
   if (tableSlug && previewState?.tableSlug === tableSlug) {
     // Selected row → first published row → synthetic sample (empty table).
@@ -87,13 +95,13 @@ export function useTemplatePreviewContext(page: Page | null): TemplatePreviewCon
       ?? previewState.synthetic
     entryStack = chosen ? [chosen] : []
   }
-  const pageFrame = buildPageFrame(page)
+  const pageFrame = buildPageFrame({ id: pageId, slug: pageSlug, title: pageTitle, template: pageTemplate })
   return {
     loading: previewEntryLoading,
     context: {
       entryStack,
       page: pageFrame,
-      site: buildSiteFrame(site),
+      site: buildSiteFrame({ id: siteId, name: siteName }),
       // Route frame mirrors what the published page will see. Editor
       // doesn't have the real request URL, so we derive from the page's
       // permalink — same shape, same fields.
