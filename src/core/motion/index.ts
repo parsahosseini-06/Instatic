@@ -21,6 +21,7 @@ export {
   type MotionTransition,
 } from './motion'
 export { createMotionRuntime, motionRuntimeScript, MOTION_RUNTIME_CSS } from './runtime'
+export { createMotionEases } from './helpers'
 
 /** The id the runtime's JS and CSS are deduped under in the publisher maps. */
 export const MOTION_RUNTIME_ID = 'instatic.motion'

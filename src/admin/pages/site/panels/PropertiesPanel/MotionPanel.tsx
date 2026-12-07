@@ -11,7 +11,7 @@
  * publisher compiles the config to a `data-motion` attribute plus the shared
  * motion runtime.
  */
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import {
   DEFAULT_MOTION_EFFECTS,
   MOTION_EASES,
@@ -44,6 +44,17 @@ import { Switch } from '@ui/components/Switch'
 import { PlusIcon } from 'pixel-art-icons/icons/plus'
 import { TrashSolidIcon } from 'pixel-art-icons/icons/trash-solid'
 import { ZapSolidIcon } from 'pixel-art-icons/icons/zap-solid'
+import {
+  AnimateGlyph,
+  EaseGlyph,
+  EffectGlyph,
+  OriginGlyph,
+  PinModeGlyph,
+  PosePreview,
+  TimingPreview,
+  TrackDiagram,
+  TransitionTypeGlyph,
+} from './MotionGlyphs'
 import styles from './MotionPanel.module.css'
 
 const PREVIEW_MS = 4000
@@ -102,6 +113,7 @@ export function MotionPanel({ nodeId, props, readOnly }: MotionPanelProps) {
             options={available.map(({ key, label, group }) => ({
               value: key,
               label: group ? `${group}: ${label}` : label,
+              icon: <EffectGlyph effect={key} />,
             }))}
             onChange={(event) => {
               const key = MOTION_EFFECTS.find((effect) => effect.key === event.currentTarget.value)?.key
@@ -132,14 +144,21 @@ export function MotionPanel({ nodeId, props, readOnly }: MotionPanelProps) {
           {active.some(({ key }) => key !== 'smoothScroll') && (
             <fieldset className={styles.origin} disabled={readOnly}>
               <SelectField label="Origin" value={motion.origin ?? 'center'}
-                options={MOTION_ORIGINS.map((origin) => ({ value: origin, label: origin.replace(/\b\w/g, (c) => c.toUpperCase()) }))}
+                options={MOTION_ORIGINS.map((origin) => ({
+                  value: origin,
+                  label: origin.replace(/\b\w/g, (c) => c.toUpperCase()),
+                  icon: <OriginGlyph origin={origin} />,
+                }))}
                 onChange={(origin) => setEffect('origin', origin === 'center' ? undefined : origin)} />
             </fieldset>
           )}
           {active.map(({ key, label, group }) => (
             <section key={key} className={styles.effect} aria-label={`${label} effect`}>
               <div className={styles.effectHeader}>
-                <span className={styles.effectTitle}>{group ? `${group} · ${label}` : label}</span>
+                <span className={styles.effectName}>
+                  <EffectGlyph effect={key} size="md" />
+                  <span className={styles.effectTitle}>{group ? `${group} · ${label}` : label}</span>
+                </span>
                 <Button
                   variant="ghost"
                   size="xs"
@@ -296,7 +315,10 @@ function EffectFields({ effectKey, nodeId, motion, setEffect }: EffectFieldsProp
       return (
         <>
           <SelectField label="Mode" value={value.mode}
-            options={[{ value: 'hold', label: 'Hold in place' }, { value: 'horizontal', label: 'Horizontal scroll' }]}
+            options={[
+              { value: 'hold', label: 'Hold in place', icon: <PinModeGlyph mode="hold" /> },
+              { value: 'horizontal', label: 'Horizontal scroll', icon: <PinModeGlyph mode="horizontal" /> },
+            ]}
             onChange={(mode) => setEffect('pin', { ...value, mode })} />
           {value.mode === 'hold' ? (
             <NumberField label="Length" unit="vh" min={0} max={2000} value={value.length}
@@ -351,11 +373,11 @@ function EffectFields({ effectKey, nodeId, motion, setEffect }: EffectFieldsProp
   }
 }
 
-const ANIMATE_OPTIONS: ReadonlyArray<{ value: MotionAnimateTarget; label: string }> = [
-  { value: 'self', label: 'Element' },
-  { value: 'children', label: 'Each child' },
-  { value: 'words', label: 'Each word' },
-  { value: 'chars', label: 'Each letter' },
+const ANIMATE_OPTIONS: ReadonlyArray<{ value: MotionAnimateTarget; label: string; icon: ReactNode }> = [
+  { value: 'self', label: 'Element', icon: <AnimateGlyph animate="self" /> },
+  { value: 'children', label: 'Each child', icon: <AnimateGlyph animate="children" /> },
+  { value: 'words', label: 'Each word', icon: <AnimateGlyph animate="words" /> },
+  { value: 'chars', label: 'Each letter', icon: <AnimateGlyph animate="chars" /> },
 ]
 
 /** What an entrance animates, and the delay between parts (GSAP stagger / SplitText). */
@@ -406,6 +428,7 @@ function TrackFields({ nodeId, track, onChange }: { nodeId: string; track: Motio
         <>
           <OffsetField label="Start" offset={track.start} onChange={(start) => onChange({ ...track, start })} />
           <OffsetField label="End" offset={track.end} onChange={(end) => onChange({ ...track, end })} />
+          <TrackDiagram track={track} />
         </>
       )}
     </div>
@@ -488,7 +511,10 @@ const POSE_FIELDS: ReadonlyArray<{ key: MotionPoseKey; label: string; unit?: str
 function PoseFields({ title, pose, onChange }: { title: string; pose: MotionPose; onChange: (pose: MotionPose) => void }) {
   return (
     <div className={styles.group}>
-      <span className={styles.groupTitle}>{title}</span>
+      <div className={styles.groupHeader}>
+        <span className={styles.groupTitle}>{title}</span>
+        <PosePreview pose={pose} />
+      </div>
       <div className={styles.poseGrid}>
         {POSE_FIELDS.map(({ key, label, unit, min, max, step }) => (
           <NumberField
@@ -526,7 +552,7 @@ function easeLabel(ease: MotionEase): string {
   const family = match[1][0].toUpperCase() + match[1].slice(1)
   return `${family}${match[2] ? ` ${match[2]}` : ''} ${EASE_SUFFIX_LABELS[match[3]]}`
 }
-const EASE_OPTIONS = MOTION_EASES.map((ease) => ({ value: ease, label: easeLabel(ease) }))
+const EASE_OPTIONS = MOTION_EASES.map((ease) => ({ value: ease, label: easeLabel(ease), icon: <EaseGlyph ease={ease} /> }))
 
 function TransitionFields({ transition, onChange }: { transition: MotionTransition; onChange: (t: MotionTransition) => void }) {
   const set = (patch: Partial<MotionTransition>) => onChange({ ...transition, ...patch })
@@ -534,7 +560,10 @@ function TransitionFields({ transition, onChange }: { transition: MotionTransiti
     <div className={styles.group}>
       <span className={styles.groupTitle}>Transition</span>
       <SelectField label="Type" value={transition.type}
-        options={[{ value: 'spring', label: 'Spring' }, { value: 'tween', label: 'Tween' }]}
+        options={[
+          { value: 'spring', label: 'Spring', icon: <TransitionTypeGlyph type="spring" /> },
+          { value: 'tween', label: 'Tween', icon: <TransitionTypeGlyph type="tween" /> },
+        ]}
         onChange={(type) => set({ type })} />
       {transition.type === 'spring' ? (
         <>
@@ -556,6 +585,7 @@ function TransitionFields({ transition, onChange }: { transition: MotionTransiti
       )}
       <NumberField label="Delay" unit="s" min={0} max={60} step={0.1} value={transition.delay}
         onChange={(delay) => set({ delay: delay ?? 0 })} />
+      <TimingPreview transition={transition} />
     </div>
   )
 }
@@ -602,7 +632,7 @@ function NumberField({ label, value, onChange, unit, min, max, step = 1, placeho
 function SelectField<T extends string>({ label, value, options, onChange }: {
   label: string
   value: T
-  options: ReadonlyArray<{ value: T; label: string }>
+  options: ReadonlyArray<{ value: T; label: string; icon?: ReactNode }>
   onChange: (value: T) => void
 }) {
   const id = useId()

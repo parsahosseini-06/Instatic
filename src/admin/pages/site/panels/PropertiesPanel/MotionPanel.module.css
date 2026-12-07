@@ -124,3 +124,17 @@
     border: 0;
     border-top: 1px solid var(--divider);
 }
+
+.effectName {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-width: 0;
+}
+
+.groupHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+}
