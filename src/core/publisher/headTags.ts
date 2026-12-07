@@ -52,8 +52,8 @@ export interface DocumentMetaOverride {
 export interface DocumentHead {
   /** Escaped `<title>` text. */
   pageTitle: string
-  /** Escaped `lang` attribute value. */
-  langAttr: string
+  /** The `<html>` element's escaped attributes: `lang`, and `dir` when set. */
+  htmlAttrs: string
   /** Every tag after `<title>`, each on its own indented line, or ''. */
   tags: string
   /**
@@ -185,7 +185,7 @@ export function buildDocumentHead(
 
   return {
     pageTitle: escapeHtml(text(title)),
-    langAttr: escapeHtml(settings.language ?? 'en'),
+    htmlAttrs: `lang="${escapeHtml(settings.language ?? 'en')}"${settings.direction ? ` dir="${settings.direction}"` : ''}`,
     tags: lines.map((line) => `\n  ${line}`).join(''),
     cspSources,
   }

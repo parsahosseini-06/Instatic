@@ -284,6 +284,16 @@ export const IframeFrameSurface = forwardRef<IframeFrameSurfaceHandle, IframeFra
     // creates a feedback loop where the iframe sizes to body which sizes to
     // iframe and the frame never shrinks. Both `html` and `body` styles win
     // against `:where()` (zero-specificity) so the override is safe.
+    // The published <html lang dir>, so RTL sites lay out right-to-left here too.
+    const language = useEditorStore((s) => s.site?.settings.language)
+    const direction = useEditorStore((s) => s.site?.settings.direction)
+    useEffect(() => {
+      if (!iframeDoc) return
+      iframeDoc.documentElement.setAttribute('lang', language ?? 'en')
+      if (direction) iframeDoc.documentElement.setAttribute('dir', direction)
+      else iframeDoc.documentElement.removeAttribute('dir')
+    }, [iframeDoc, language, direction])
+
     useEffect(() => {
       if (!iframeDoc?.body) return
       applyIframeBodyReset(iframeDoc, breakpointId, interaction)

@@ -7,6 +7,8 @@ import { Settings2SolidIcon } from 'pixel-art-icons/icons/settings-2-solid'
 import dialogStyles from '@admin/shared/dialogs/SiteCreateDialog/SiteCreateDialog.module.css'
 import styles from './SiteExplorerPanel.module.css'
 import { Button } from '@ui/components/Button'
+import { Input } from '@ui/components/Input'
+import { Select } from '@ui/components/Select'
 import { Dialog } from '@ui/components/Dialog'
 import { Tabs, TabList } from '@ui/components/Tabs'
 import { PageSeoTabs, PageSeoTabPanels, pageSeoProblem } from '@admin/shared/PageSeoEditor'
@@ -34,6 +36,10 @@ export function GlobalHeadSettings() {
 
 function GlobalHeadDialog({ onClose }: { onClose: () => void }) {
   const stored = useEditorStore((s) => s.site?.settings.seo)
+  const storedLanguage = useEditorStore((s) => s.site?.settings.language)
+  const storedDirection = useEditorStore((s) => s.site?.settings.direction)
+  const [language, setLanguage] = useState(storedLanguage ?? '')
+  const [direction, setDirection] = useState<'ltr' | 'rtl'>(storedDirection ?? 'ltr')
   const update = useEditorStore((s) => s.updateSiteSettings)
   const [draft, setDraft] = useState<PageSeo>(stored ?? EMPTY_SEO)
   const [tab, setTab] = useState<'search' | 'head'>('search')
@@ -43,11 +49,25 @@ function GlobalHeadDialog({ onClose }: { onClose: () => void }) {
       {problem && <p role="alert">{problem}</p>}
       <Button variant="secondary" size="sm" onClick={onClose}>Cancel</Button>
       <Button variant="primary" size="sm" disabled={Boolean(problem)} onClick={() => {
-        update({ seo: parsePageSeo(draft) ?? undefined })
+        update({
+          seo: parsePageSeo(draft) ?? undefined,
+          language: language.trim() || undefined,
+          direction: direction === 'rtl' ? 'rtl' : undefined,
+        })
         onClose()
       }}>Save</Button>
     </>}>
       <div className={dialogStyles.form}>
+        <label className={dialogStyles.field}>
+          <span>Language</span>
+          <Input value={language} placeholder="en" onChange={(event) => setLanguage(event.currentTarget.value)} />
+        </label>
+        <label className={dialogStyles.field}>
+          <span>Text direction</span>
+          <Select value={direction}
+            options={[{ value: 'ltr', label: 'Left to right' }, { value: 'rtl', label: 'Right to left' }]}
+            onChange={(event) => setDirection(event.currentTarget.value === 'rtl' ? 'rtl' : 'ltr')} />
+        </label>
         <Tabs value={tab} onChange={setTab}>
           <TabList ariaLabel="Global head settings sections"><PageSeoTabs /></TabList>
           <PageSeoTabPanels value={draft} onChange={setDraft} pageTitle="{page.title}"

@@ -18,7 +18,7 @@
  * the moduleTabContent JSX once (via `renderModuleTabContent`) and passes it
  * in, keeping the schema → control dispatch reusable across surfaces.
  */
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { EmptyState } from '@ui/components/EmptyState'
 import { useEditorPermissions } from '@site/editorPermissionsContext'
 import type { AnyModuleDefinition } from '@core/module-engine'
@@ -33,6 +33,7 @@ import { readShowIf } from '@core/templates'
 import { ShowWhenControl } from './ShowWhenControl'
 import { ShowIfControl } from './ShowIfControl'
 import { HtmlAttributesPanel } from './HtmlAttributesPanel'
+import { readMotion } from '@core/motion'
 import { ComponentRefView } from './ComponentRefView'
 import { ComponentParamsOverview } from './ComponentParamsOverview'
 import { ConvertToComponentButton } from './ConvertToComponentButton'
@@ -41,6 +42,9 @@ import { MultiSelectorInspector } from './MultiSelectorInspector'
 import { SelectorInspector } from './SelectorInspector'
 import { canComponentizeNode } from '@site/componentization'
 import styles from './PropertiesPanel.module.css'
+
+// Motion view: loaded when first opened, keeping it out of the editor body chunk.
+const MotionPanel = lazy(() => import('./MotionPanel').then((module) => ({ default: module.MotionPanel })))
 
 interface PropertiesPanelBodyProps {
   selectedSelectorClass: StyleRule | null
@@ -61,7 +65,7 @@ interface PropertiesPanelBodyProps {
   onFocusClassPicker: () => void
 }
 
-type NodeInspectorView = 'styles' | 'attributes' | 'visibility'
+type NodeInspectorView = 'styles' | 'attributes' | 'motion' | 'visibility'
 
 export function PropertiesPanelBody(props: PropertiesPanelBodyProps): React.ReactNode {
   const {
@@ -169,6 +173,18 @@ export function PropertiesPanelBody(props: PropertiesPanelBodyProps): React.Reac
           variant="ghost"
           size="xs"
           className={styles.nodeViewButton}
+          active={activeNodeView === 'motion'}
+          onClick={() => setActiveNodeView('motion')}
+        >
+          Motion
+          {readMotion(selectedNode.props) && (
+            <span className={styles.nodeViewDot} role="img" aria-label="Effects are set" />
+          )}
+        </Button>
+        <Button
+          variant="ghost"
+          size="xs"
+          className={styles.nodeViewButton}
           active={activeNodeView === 'visibility'}
           onClick={() => setActiveNodeView('visibility')}
         >
@@ -216,6 +232,14 @@ export function PropertiesPanelBody(props: PropertiesPanelBodyProps): React.Reac
           htmlAttributes={selectedNode.props.htmlAttributes}
           readOnly={!permissions.canEditStructure}
         />
+      ) : activeNodeView === 'motion' ? (
+        <Suspense fallback={null}>
+          <MotionPanel
+            nodeId={selectedNode.id}
+            props={selectedNode.props}
+            readOnly={!permissions.canEditStructure}
+          />
+        </Suspense>
       ) : (
         <>
           <ShowWhenControl

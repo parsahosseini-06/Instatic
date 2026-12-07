@@ -1,0 +1,126 @@
+/* MotionPanel — node-level editor for persisted props.motion effects. */
+
+.panel {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding: var(--space-l) var(--space-xl);
+}
+
+.header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-l);
+}
+
+.empty {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+}
+
+.hint {
+    margin: 0;
+    color: var(--text-subtle);
+    font-size: var(--text-xs);
+    line-height: 1.45;
+}
+
+.effect {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    padding: var(--space-m) 0;
+    border-top: 1px solid var(--divider);
+}
+
+.effectHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+}
+
+.effectTitle {
+    color: var(--text);
+    font-size: var(--text-xs);
+    font-weight: 700;
+}
+
+.fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.groupTitle {
+    color: var(--text-subtle);
+    font-size: var(--text-2xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.poseGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-xs);
+}
+
+.field {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+.poseGrid .field {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3xs);
+}
+
+.fieldLabel {
+    color: var(--text-subtle);
+    font-size: var(--text-xs);
+}
+
+.offset {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-3xs);
+}
+
+.offsetJoin {
+    color: var(--text-subtle);
+    font-size: var(--text-2xs);
+    white-space: nowrap;
+}
+
+.origin {
+    margin: 0;
+    padding: var(--space-m) 0;
+    border: 0;
+    border-top: 1px solid var(--divider);
+}

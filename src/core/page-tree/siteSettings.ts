@@ -40,6 +40,8 @@ export const SiteSettingsSchema = Type.Object({
   metaDescription: Type.Optional(Type.String()),
   faviconUrl: Type.Optional(Type.String()),
   language: Type.Optional(Type.String()),
+  /** Text direction of every page: the published `<html dir>`. Absent = ltr. */
+  direction: Type.Optional(Type.Union([Type.Literal('ltr'), Type.Literal('rtl')])),
   /** Structured framework token settings — absent means framework disabled. */
   framework: Type.Optional(FrameworkSettingsSchema),
   /** Library of installed fonts — absent when no fonts added. */
@@ -114,6 +116,7 @@ export function parseSiteSettings(raw: unknown): SiteSettings {
     ...(typeof r.metaDescription === 'string' ? { metaDescription: r.metaDescription } : {}),
     ...(typeof r.faviconUrl === 'string' ? { faviconUrl: r.faviconUrl } : {}),
     ...(typeof r.language === 'string' ? { language: r.language } : {}),
+    ...(r.direction === 'rtl' || r.direction === 'ltr' ? { direction: r.direction } : {}),
     framework,
     fonts,
     shortcuts,

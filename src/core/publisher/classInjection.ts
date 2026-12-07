@@ -20,6 +20,7 @@ import type { SiteDocument } from '@core/page-tree'
 import { classNamesForClassIds } from '@core/page-tree'
 import { bagToInlineStyle } from './classCss'
 import { escapeHtml } from './utils'
+import type { MotionConfig } from '@core/motion'
 import type { RenderResolvedMedia } from './renderConfig'
 
 /**
@@ -171,5 +172,27 @@ export function injectNodeId(html: string, nodeId: string): string {
   const [fullMatch, tagName, attrs] = tagMatch
   const tagStart = tagMatch.index ?? 0
   const newTag = `<${tagName} uid="${escapeHtml(nodeId)}"${attrs}>`
+  return html.slice(0, tagStart) + newTag + html.slice(tagStart + fullMatch.length)
+}
+
+/**
+ * Put a node's motion config on its rendered root element as `data-motion`
+ * (read by the motion runtime), plus `data-motion-appear` when it has an
+ * entrance effect, which the runtime CSS keeps hidden until it has started,
+ * and `data-motion-section` when another node's scroll effect follows it.
+ */
+export function injectNodeMotion(html: string, motion: MotionConfig | null, sectionId: string | null): string {
+  const tagMatch = html.match(/<([a-zA-Z][\w-]*)\b([^>]*)>/)
+  if (!tagMatch) return html
+
+  const [fullMatch, tagName, attrs] = tagMatch
+  const tagStart = tagMatch.index ?? 0
+  let added = ''
+  if (motion) {
+    added += ` data-motion="${escapeHtml(JSON.stringify(motion))}"`
+    if (motion.appear || motion.scrollAnimation) added += ' data-motion-appear'
+  }
+  if (sectionId) added += ` data-motion-section="${escapeHtml(sectionId)}"`
+  const newTag = `<${tagName}${added}${attrs}>`
   return html.slice(0, tagStart) + newTag + html.slice(tagStart + fullMatch.length)
 }
