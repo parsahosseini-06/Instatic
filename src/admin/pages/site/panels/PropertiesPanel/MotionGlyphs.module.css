@@ -8,19 +8,20 @@
     flex: none;
     overflow: hidden;
     vertical-align: middle;
+    border-radius: var(--radius-sm);
+    background: var(--motion-glyph-stage);
 }
 
 .sm {
-    width: 16px;
-    height: 12px;
+    --b: 8px;
+    width: 22px;
+    height: 16px;
 }
 
 .md {
-    --b: 10px;
-    width: 44px;
-    height: 28px;
-    border-radius: var(--radius-sm);
-    background: var(--bg-surface-3);
+    --b: 13px;
+    width: 60px;
+    height: 38px;
 }
 
 .block {
@@ -30,28 +31,28 @@
     width: var(--b);
     height: var(--b);
     border-radius: 2px;
-    background: var(--text-muted);
+    background: var(--motion-glyph-accent);
 }
 
 .cursor {
     position: absolute;
-    width: 3px;
-    height: 3px;
+    width: 4px;
+    height: 4px;
     border-radius: 50%;
-    background: var(--text);
-    box-shadow: 0 0 0 1px var(--bg-surface);
+    background: var(--motion-glyph-ink);
+    box-shadow: 0 0 0 1px var(--motion-glyph-stage);
 }
 
 .md .cursor {
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
 }
 
 .line {
     position: absolute;
     inset-inline: 0;
     top: 40%;
-    border-top: 1px dashed var(--text-subtle);
+    border-top: 1px dashed var(--motion-glyph-ink);
 }
 
 .thumb {
@@ -61,7 +62,7 @@
     width: 2px;
     height: 35%;
     border-radius: 1px;
-    background: var(--text-subtle);
+    background: var(--motion-glyph-gray);
 }
 
 .row,
@@ -75,7 +76,7 @@
 .page i {
     flex: none;
     border-radius: 1px;
-    background: var(--border-muted);
+    background: var(--motion-glyph-gray);
 }
 
 /* ---- per effect --------------------------------------------------------- */
@@ -131,7 +132,7 @@
     width: 60%;
     height: 60%;
     border-radius: 2px;
-    background: var(--text-muted);
+    background: var(--motion-glyph-accent);
     animation: carousel var(--loop) cubic-bezier(.6, 0, .2, 1) infinite;
 }
 .carousel .card:nth-child(1) { left: 20%; }
@@ -151,11 +152,11 @@
 }
 .ticker .row i,
 .pin .row i {
-    width: 5px;
+    width: 6px;
     height: 100%;
 }
 .md.ticker .row i,
-.md.pin .row i { width: 9px; }
+.md.pin .row i { width: 11px; }
 @keyframes ticker { to { translate: -50% 0; } }
 
 .scrollAnimation .block { animation: scrollAnimation var(--loop) linear infinite; }
@@ -189,18 +190,18 @@
 }
 
 .pin .row { animation-duration: calc(var(--loop) * .9); }
-.pin .block { background: var(--text); }
+.pin .block { box-shadow: 0 0 0 1px var(--motion-glyph-ink); }
 
 .classToggle .block {
     background: transparent;
-    box-shadow: inset 0 0 0 1px var(--text-muted);
+    box-shadow: inset 0 0 0 1px var(--motion-glyph-accent);
     animation: classToggle var(--loop) linear infinite;
 }
 @keyframes classToggle {
     0% { translate: 0 140%; }
     45% { background: transparent; }
-    50% { background: var(--text-muted); }
-    100% { translate: 0 -140%; background: var(--text-muted); }
+    50% { background: var(--motion-glyph-accent); }
+    100% { translate: 0 -140%; background: var(--motion-glyph-accent); }
 }
 
 .smoothScroll .page {
@@ -212,8 +213,9 @@
 }
 .smoothScroll .page i {
     height: 3px;
+    background: var(--motion-glyph-accent);
 }
-.md.smoothScroll .page i { height: 4px; }
+.md.smoothScroll .page i { height: 5px; }
 .smoothScroll .thumb { animation: smoothThumb var(--loop) cubic-bezier(.45, 0, .2, 1) infinite; }
 @keyframes smoothPage {
     0%, 10% { translate: 0 0; }
@@ -230,7 +232,9 @@
 
 .curve {
     flex: none;
-    overflow: visible;
+    border-radius: var(--radius-sm);
+    background: var(--motion-glyph-stage);
+    color: var(--motion-glyph-accent);
 }
 
 .curve path {
@@ -243,14 +247,13 @@
 }
 
 .curve-sm {
-    width: 14px;
-    height: 12px;
+    width: 22px;
+    height: 16px;
 }
 
 .curve-md {
-    width: 56px;
-    height: 36px;
-    color: var(--text-muted);
+    width: 64px;
+    height: 40px;
 }
 
 .timing {
@@ -260,7 +263,7 @@
     gap: var(--space-s);
     padding: var(--space-xs);
     border-radius: var(--radius);
-    background: var(--bg-surface-2);
+    background: var(--motion-glyph-stage);
 }
 
 .track {
@@ -268,7 +271,7 @@
     height: 2px;
     margin-inline: var(--space-2xs);
     border-radius: 1px;
-    background: var(--text-disabled);
+    background: var(--motion-glyph-gray);
 }
 
 .dot {
@@ -278,7 +281,8 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--text);
+    background: var(--motion-glyph-accent);
+    box-shadow: 0 0 0 2px var(--motion-glyph-stage), 0 0 0 3px var(--motion-glyph-ink);
     animation: timingDot calc(var(--duration) / .7) infinite;
 }
 
@@ -292,19 +296,23 @@
     display: inline-flex;
     align-items: flex-end;
     gap: var(--space-4xs);
-    width: 16px;
-    height: 12px;
+    width: 22px;
+    height: 16px;
+    padding: var(--space-4xs);
+    border-radius: var(--radius-sm);
+    background: var(--motion-glyph-stage);
 }
 
 .parts i {
     flex: 1;
     height: 70%;
     border-radius: 1px;
-    background: currentColor;
+    background: var(--motion-glyph-accent);
 }
 
 .parts-self { justify-content: center; }
-.parts-self i { flex: none; width: 9px; height: 9px; margin-bottom: 1px; }
+.parts-self { align-items: center; }
+.parts-self i { flex: none; width: 10px; height: 10px; }
 .parts-words i:nth-child(2) { flex: 1.6; }
 .parts-chars i { height: 55%; }
 
@@ -312,20 +320,23 @@
 
 .origin {
     display: inline-grid;
-    grid-template-columns: repeat(3, 3px);
+    grid-template-columns: repeat(3, 4px);
     gap: var(--space-4xs);
+    padding: var(--space-3xs);
+    border-radius: var(--radius-sm);
+    background: var(--motion-glyph-stage);
 }
 
 .origin i {
-    width: 3px;
-    height: 3px;
+    width: 4px;
+    height: 4px;
     border-radius: 50%;
-    background: var(--border-muted);
+    background: var(--motion-glyph-gray);
 }
 
 .origin .originOn {
-    background: var(--text);
-    scale: 1.4;
+    background: var(--motion-glyph-accent);
+    scale: 1.5;
 }
 
 .trackDiagram {
@@ -344,25 +355,27 @@
 }
 
 .trackSvg {
-    width: 48px;
-    height: 56px;
-    overflow: visible;
+    width: 64px;
+    height: 75px;
+    border-radius: var(--radius);
+    background: var(--motion-glyph-stage);
 }
 
 .viewport {
     fill: none;
-    stroke: var(--text-subtle);
+    stroke: var(--motion-glyph-gray);
     stroke-width: 1;
 }
 
 .target {
-    fill: var(--bg-surface-3);
-    stroke: var(--text-muted);
+    fill: var(--motion-glyph-accent);
+    fill-opacity: .35;
+    stroke: var(--motion-glyph-accent);
     stroke-width: 1;
 }
 
 .meet {
-    stroke: var(--text);
+    stroke: var(--motion-glyph-ink);
     stroke-width: 1;
     stroke-dasharray: 2 2;
 }
@@ -389,4 +402,14 @@
     .dot {
         animation: none;
     }
+}
+
+/* Black tiles need an edge on the dark panel. */
+.stage,
+.curve,
+.parts,
+.origin,
+.timing,
+.trackSvg {
+    box-shadow: inset 0 0 0 1px var(--border-strong);
 }

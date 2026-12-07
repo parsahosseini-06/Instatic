@@ -89,9 +89,10 @@ function curvePath(samples: number[], w: number, h: number): string {
 }
 
 function Curve({ samples, size }: { samples: number[]; size: GlyphSize }) {
-  const [w, h] = size === 'sm' ? [14, 12] : [56, 36]
+  const [w, h] = size === 'sm' ? [22, 16] : [64, 40]
+  const pad = size === 'sm' ? 3 : 5
   return (
-    <svg className={cn(styles.curve, styles[`curve-${size}`])} viewBox={`-1 -1 ${w + 2} ${h + 2}`} aria-hidden="true">
+    <svg className={cn(styles.curve, styles[`curve-${size}`])} viewBox={`${-pad} ${-pad} ${w + pad * 2} ${h + pad * 2}`} aria-hidden="true">
       <path d={curvePath(samples, w, h)} />
     </svg>
   )
@@ -198,8 +199,8 @@ export function PosePreview({ pose }: { pose: MotionPose }) {
   const clamp = (v: number, limit: number) => Math.max(-limit, Math.min(limit, v))
   const scale = pose.scale ?? 1
   const style = {
-    '--pose-x': `${clamp((pose.x ?? 0) * POSE_SCALE, 14)}px`,
-    '--pose-y': `${clamp((pose.y ?? 0) * POSE_SCALE, 8)}px`,
+    '--pose-x': `${clamp((pose.x ?? 0) * POSE_SCALE, 18)}px`,
+    '--pose-y': `${clamp((pose.y ?? 0) * POSE_SCALE, 11)}px`,
     '--pose-sx': `${scale * (pose.scaleX ?? 1)}`,
     '--pose-sy': `${scale * (pose.scaleY ?? 1)}`,
     '--pose-rotate': `${pose.rotate ?? 0}deg`,
