@@ -33,6 +33,7 @@ import {
   type MotionTransition,
 } from '@core/motion'
 import { selectActiveCanvasPage, useEditorStore } from '@site/store/store'
+import { useDraftValue } from './useDraftValue'
 import { registry } from '@core/module-engine'
 import { getNodeDisplayName } from '@core/page-tree'
 import { findRenderedCanvasNodes } from '@site/canvas/canvasNodeLookup'
@@ -438,15 +439,19 @@ function TrackFields({ nodeId, track, onChange }: { nodeId: string; track: Motio
 /** "<target %> meets <viewport %>" — one scroll offset (GSAP's "top 80%"), 0 = top, 100 = bottom. */
 function OffsetField({ label, offset, onChange }: { label: string; offset: MotionScrollOffset; onChange: (o: MotionScrollOffset) => void }) {
   const clamp = (raw: string) => Math.min(100, Math.max(0, Number(raw) || 0))
+  const draft = useDraftValue(offset, onChange)
+  const shown = draft.value
   return (
     <div className={styles.field}>
       <span className={styles.fieldLabel}>{label}</span>
       <div className={styles.offset}>
         <Input type="number" fieldSize="sm" unit="%" min={0} max={100} aria-label={`${label}: point on target`}
-          value={offset.element} onChange={(event) => onChange({ ...offset, element: clamp(event.currentTarget.value) })} />
+          value={shown.element} onBlur={draft.flush}
+          onChange={(event) => draft.change({ ...shown, element: clamp(event.currentTarget.value) })} />
         <span className={styles.offsetJoin}>meets viewport</span>
         <Input type="number" fieldSize="sm" unit="%" min={0} max={100} aria-label={`${label}: point on viewport`}
-          value={offset.viewport} onChange={(event) => onChange({ ...offset, viewport: clamp(event.currentTarget.value) })} />
+          value={shown.viewport} onBlur={draft.flush}
+          onChange={(event) => draft.change({ ...shown, viewport: clamp(event.currentTarget.value) })} />
       </div>
     </div>
   )
@@ -604,6 +609,7 @@ interface NumberFieldProps {
 /** A labelled number input. Empty commits `undefined`; values clamp to the schema's range. */
 function NumberField({ label, value, onChange, unit, min, max, step = 1, placeholder }: NumberFieldProps) {
   const id = useId()
+  const draft = useDraftValue(value, onChange)
   return (
     <label className={styles.field} htmlFor={id}>
       <span className={styles.fieldLabel}>{label}</span>
@@ -616,13 +622,14 @@ function NumberField({ label, value, onChange, unit, min, max, step = 1, placeho
         max={max}
         step={step}
         placeholder={placeholder}
-        value={value ?? ''}
+        value={draft.value ?? ''}
+        onBlur={draft.flush}
         onChange={(event) => {
           const raw = event.currentTarget.value
-          if (raw === '') return onChange(undefined)
+          if (raw === '') return draft.change(undefined)
           const parsed = Number(raw)
           if (!Number.isFinite(parsed)) return
-          onChange(Math.min(max ?? Infinity, Math.max(min ?? -Infinity, parsed)))
+          draft.change(Math.min(max ?? Infinity, Math.max(min ?? -Infinity, parsed)))
         }}
       />
     </label>
